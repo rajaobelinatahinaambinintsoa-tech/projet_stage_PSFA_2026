@@ -1,0 +1,37 @@
+# Dépendances (très lourd, à ne jamais envoyer sur GitHub)
+/node_modules
+/.pnp
+.pnp.js
+
+# Fichiers de build Next.js
+/.next/
+/out/
+/build
+
+# Variables d'environnement et secrets (TRÈS IMPORTANT pour la sécurité)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Fichiers de base de données locale (si vous utilisez SQLite avec Drizzle)
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Logs et débogage
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Fichiers TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Fichiers système et éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
