@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Assistance aux actes de soins — Étude de cas (Stage Master ILSI)
 
-## Getting Started
+Application web d’assistance aux actes de soins conçue pour centraliser l’organisation, la validation et la traçabilité du travail infirmier (stage de fin d’études, PSFA — Antananarivo, juin–octobre 2026).
 
-First, run the development server:
+> Note de confidentialité : les données affichées et exemples de ce dépôt sont strictement fictifs/anonymisés. Aucune donnée patient ni secret d’exploitation n’est publié.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Fonctionnalités principales
+- Centralisation et validation des actes de soins.
+- Automatisation de la génération des fiches **DAR** (Données, Actions, Résultats).
+- Intégration de protocoles et calculateurs cliniques pour fiabiliser les saisies.
+
+## Stack technique
+- **Front-end / Full-stack :** React, Next.js, TypeScript
+- **Base de données & ORM :** PostgreSQL, DrizzleORM
+- **Méthodologie :** Processus Unifié (PU)
+
+## Architecture
+Architecture modulaire par fonctionnalités (*Feature-based*) avec séparation explicite entre présentation, logique métier et accès aux données (*Repository* via DrizzleORM) :
+
+```text
+[UI React / Next.js] -> [Couche API / Contrôle] -> [Couche Métier] -> [Repository (DrizzleORM)] -> [PostgreSQL]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Architecture & structure du projet
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Application Next.js (App Router) organisée **par fonctionnalités (*Feature-based*)**, avec une séparation entre l’interface, les routes API et la couche d’accès aux données (PostgreSQL via DrizzleORM) :
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+app/
+├── api/
+│   └── protocoles/[id]/route.ts   # API REST pour un protocole spécifique
+├── calculator/                    # Calculateurs cliniques embarqués
+│   ├── MedicalCalculatorContainer.tsx
+│   ├── GlasgowScaleCalculator.tsx # Échelle de Glasgow
+│   ├── InfusionRateCalculator.tsx # Calcul de débit de perfusion
+│   └── ...                        # Champs, sélecteurs et affichage des résultats
+├── checklist/                     # Organisation et validation des actes de soins
+│   ├── CareChecklistContainer.tsx
+│   ├── CareList.tsx / CareItemCard.tsx
+│   ├── CareStatusBadge.tsx / DateFilterBar.tsx
+│   ├── ValidateCareModal.tsx
+│   ├── care.ts                    # Types / logique métier
+│   ├── route.ts                   # Route API checklist
+│   └── validation/route.ts        # Route API validation d'un soin
+├── components/                    # Composants globaux de navigation
+│   ├── DashboardGrid.tsx
+│   └── NavigationTabs.tsx
+├── dar/                           # Génération automatisée des fiches DAR
+│   ├── DarGeneratorContainer.tsx
+│   ├── DarForm.tsx / DarPreview.tsx
+│   ├── PatientInfoBar.tsx
+│   └── PdfButton.tsx              # Export PDF
+├── db/                            # Couche données (DrizzleORM + PostgreSQL)
+│   ├── index.ts                   # Connexion à la base
+│   └── schema.ts                  # Schéma relationnel
+├── protocoles/                    # Bibliothèque de protocoles médicaux
+│   ├── ProtocolLibraryContainer.tsx
+│   ├── ProtocolCategoryList.tsx / ProtocolList.tsx / ProtocolCard.tsx
+│   ├── ProtocolSearchBar.tsx / ProtocolDetailModal.tsx
+│   └── protocoles.ts              # Types / logique métier
+├── drizzle.config.ts              # Configuration Drizzle Kit
+├── layout.tsx / page.tsx
+└── globals.css
+```
